@@ -10,7 +10,9 @@ endif()
 
 project(TulipHookRoot LANGUAGES CXX C)
 
-include(cmake/CPM.cmake)
+if (NOT COMMAND CPMAddPackage)
+    include(cmake/CPM.cmake)
+endif()
 
 option(TULIP_LINK_SOURCE "Link to TulipHook source files, including external libs" OFF)
 option(TULIP_BUILD_DYNAMIC "Build TulipHook as a dynamic library" OFF)
