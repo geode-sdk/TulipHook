@@ -15,6 +15,10 @@ Result<void*> Target::allocateArea(size_t size) {
 	return Ok(reinterpret_cast<void*>(ret));
 }
 
+Result<void*> Target::allocateNearArea(size_t size, void* nearAddress) {
+	return this->allocateArea(size);
+}
+
 Result<void*> Target::peekArea() {
 	if (m_remainingOffset == 0) {
 		GEODE_UNWRAP(this->allocatePage());

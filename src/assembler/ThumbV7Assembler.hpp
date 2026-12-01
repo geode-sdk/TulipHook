@@ -73,6 +73,8 @@ namespace tulip::hook {
 		void sub(ArmV7Register dst, ArmV7Register src, int16_t imm);
 		void add(ArmV7Register dst, ArmV7Register src, int16_t imm);
 
+		void bw(int32_t offset);
+
 		void blx(ArmV7Register dst);
 		void bx(ArmV7Register src);
 	};

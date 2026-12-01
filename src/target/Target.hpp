@@ -42,6 +42,8 @@ namespace tulip::hook {
 		Result<void*> allocateArea(size_t size);
 		Result<void*> peekArea();
 
+		virtual Result<void*> allocateNearArea(size_t size, void* nearAddress);
+
 		virtual Result<> writeMemory(void* destination, void const* source, size_t size);
 
 		virtual Result<csh> openCapstone() = 0;

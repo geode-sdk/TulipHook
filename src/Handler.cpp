@@ -44,7 +44,7 @@ Result<> Handler::init() {
 	auto dryHandler = generator->handlerBytes((int64_t)m_address, 0, m_content.get(), m_metadata);
 	BaseGenerator::HandlerReturn handler;
 	do {
-		GEODE_UNWRAP_INTO(m_handler, Target::get().allocateArea(dryHandler.bytes.size()));
+		GEODE_UNWRAP_INTO(m_handler, Target::get().allocateNearArea(dryHandler.bytes.size(), m_address));
 		handler = generator->handlerBytes((int64_t)m_address, (int64_t)m_handler, m_content.get(), m_metadata);
 
 		if (handler.bytes.size() <= dryHandler.bytes.size()) break;
