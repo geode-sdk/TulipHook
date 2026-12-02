@@ -106,10 +106,16 @@ std::vector<uint8_t> ArmV7Generator::intervenerBytes(int64_t original, int64_t h
 
 	if (original & 0x1) {
 		// thumb
-		a.ldrw(PC, PC, 0);
+		auto const delta = Target::get().getRealPtr((void*)handler) - (Target::get().getRealPtr((void*)original) + 4);
+		if (delta >= -(1ll << 24) && delta < (1ll << 24)) {
+			a.bw(static_cast<int32_t>(delta));
+		}
+		else {
+			a.ldrw(PC, PC, 0);
 
-		// my thumbs will eat me
-		a.write32(handler | 1);
+			// my thumbs will eat me
+			a.write32(handler | 1);
+		}
 
 		while (a.m_buffer.size() < size) {
 			a.nop();

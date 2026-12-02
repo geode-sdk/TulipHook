@@ -39,6 +39,10 @@ int64_t PosixArmV7Target::getRealPtrAs(void* ptr, void* lookup) {
 	return this->getRealPtr(ptr) | (reinterpret_cast<int64_t>(lookup) & 1ll);
 }
 
+int64_t PosixArmV7Target::getNearAllocationRange() {
+	return 15 * 1024 * 1024;
+}
+
 std::shared_ptr<CallingConvention> PosixArmV7Target::createConvention(TulipConvention convention) noexcept {
 	return AAPCSConvention::create();
 }

@@ -16,6 +16,8 @@ namespace tulip::hook {
 		std::unique_ptr<BaseGenerator> getGenerator() override;
 
 		std::shared_ptr<CallingConvention> createConvention(TulipConvention convention) noexcept override;
+
+		int64_t getNearAllocationRange() override;
 	};
 }
 

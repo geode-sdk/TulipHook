@@ -29,6 +29,10 @@ std::unique_ptr<BaseGenerator> PosixArmV8Target::getGenerator() {
 	return std::make_unique<ArmV8Generator>();
 }
 
+int64_t PosixArmV8Target::getNearAllocationRange() {
+	return 120 * 1024 * 1024;
+}
+
 std::shared_ptr<CallingConvention> PosixArmV8Target::createConvention(TulipConvention convention) noexcept {
 	return AAPCS64Convention::create();
 }

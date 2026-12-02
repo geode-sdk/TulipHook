@@ -211,6 +211,20 @@ void ThumbV7Assembler::add(ArmV7Register dst, ArmV7Register src, int16_t imm) {
 	// unimplemented
 }
 
+void ThumbV7Assembler::bw(int32_t offset) {
+	auto const value = static_cast<uint32_t>(offset);
+	auto const s = (value >> 24) & 1;
+	auto const i1 = (value >> 23) & 1;
+	auto const i2 = (value >> 22) & 1;
+	auto const j1 = (~i1 ^ s) & 1;
+	auto const j2 = (~i2 ^ s) & 1;
+	auto const imm10 = (value >> 12) & 0x3ff;
+	auto const imm11 = (value >> 1) & 0x7ff;
+
+	this->write16(static_cast<uint16_t>(0xf000 | (s << 10) | imm10));
+	this->write16(static_cast<uint16_t>(0x9000 | (j1 << 13) | (j2 << 11) | imm11));
+}
+
 void ThumbV7Assembler::blx(ArmV7Register dst) {
 	this->write16(0x4780);
 	this->rwl(3, 4, val(dst));
