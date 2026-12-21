@@ -33,6 +33,7 @@ namespace tulip::hook {
 		std::function<void(std::string_view)> m_logCallback;
 
 		std::map<void*, RegisteredFunction> m_registeredFunctions;
+		std::map<void*, std::vector<uint8_t>> m_originalBytes;
 
 	public:
 		static Target& get();
@@ -45,6 +46,8 @@ namespace tulip::hook {
 		virtual Result<void*> allocateNearArea(size_t size, void* nearAddress);
 
 		virtual Result<> writeMemory(void* destination, void const* source, size_t size);
+		virtual Result<> restoreMemory(void* destination);
+		bool overlapsPatch(void* destination, size_t size) const;
 
 		virtual Result<csh> openCapstone() = 0;
 		void closeCapstone();
@@ -70,5 +73,8 @@ namespace tulip::hook {
 		void log(std::function<std::string()> callback);
 
 		virtual std::shared_ptr<CallingConvention> createConvention(TulipConvention convention) noexcept = 0;
+
+	private:
+		Result<> writeMemoryImpl(void* destination, void const* source, size_t size);
 	};
 };

@@ -30,17 +30,63 @@ Result<void*> Target::peekArea() {
 }
 
 Result<> Target::writeMemory(void* destination, void const* source, size_t size) {
+/*
+	if (overlapsPatch(destination, size)) {
+		return Err(Error(Error::WriteMemoryFail, "Overlaps a previously written patch"));
+	}
+*/
+	std::vector<uint8_t> orig(size);
+	std::memcpy(orig.data(), destination, size);
+
+	GEODE_UNWRAP(this->writeMemoryImpl(destination, source, size));
+
+	m_originalBytes.emplace(destination, std::move(orig));
+	return Ok();
+}
+
+Result<> Target::restoreMemory(void* destination) {
+	auto it = m_originalBytes.find(destination);
+	if (it == m_originalBytes.end()) {
+		return Err(Error(Error::RestoreMemoryFail, "No bytes found for this address"));
+	}
+
+	auto const& bytes = it->second;
+	GEODE_UNWRAP(this->writeMemoryImpl(destination, bytes.data(), bytes.size()));
+	m_originalBytes.erase(it);
+	return Ok();
+}
+
+bool Target::overlapsPatch(void* destination, size_t size) const {
+	auto start = reinterpret_cast<uintptr_t>(destination);
+	auto end = start + size;
+
+	auto next = m_originalBytes.lower_bound(destination);
+	if (next != m_originalBytes.end() && reinterpret_cast<uintptr_t>(next->first) < end) {
+		return true;
+	}
+
+	if (next != m_originalBytes.begin()) {
+		auto prev = std::prev(next);
+		auto prevEnd = reinterpret_cast<uintptr_t>(prev->first) + prev->second.size();
+		if (prevEnd > start) return true;
+	}
+
+	return false;
+}
+
+Result<> Target::writeMemoryImpl(void* destination, void const* source, size_t size) {
 	GEODE_UNWRAP_INTO(auto oldProtection, this->getProtection(destination));
-
 	GEODE_UNWRAP(this->protectMemory(destination, size, this->getWritableProtection()));
-
-	GEODE_UNWRAP(this->rawWriteMemory(destination, source, size));
+	auto writeRes = this->rawWriteMemory(destination, source, size);
 
 	if (oldProtection != this->getWritableProtection()) {
-		// restore old protection
-		GEODE_UNWRAP(this->protectMemory(destination, size, oldProtection));
+		auto protRes = this->protectMemory(destination, size, oldProtection);
+		if (writeRes.isOk() && protRes.isErr()) {
+			return protRes;
+		}
 	}
-	return Ok();
+
+	return writeRes;
 }
 
 void Target::closeCapstone() {
