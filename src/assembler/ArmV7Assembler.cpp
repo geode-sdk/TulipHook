@@ -31,12 +31,10 @@ void ArmV7Assembler::rwl(int8_t offset, int8_t size, int32_t value) {
 }
 
 void ArmV7Assembler::ldr(ArmV7Register dst, ArmV7Register src, int32_t offset) {
-    this->write16(0x0000);
-	this->rwl(0, 12, offset);
-	this->rwl(12, 4, val(dst));
-	this->write16(0xe510);
-	this->rwl(0, 4, val(src));
-	if (offset < 0) {
-		this->rwl(7, 1, 1);
-	}
+	uint32_t imm = static_cast<uint32_t>(offset < 0 ? -static_cast<int64_t>(offset) : offset);
+
+	uint32_t instruction = 0xE5100000u | (offset >= 0 ? 0x00800000u : 0u) | (static_cast<uint32_t>(val(src)) << 16) |
+		(static_cast<uint32_t>(val(dst)) << 12) | (imm & 0xFFFu);
+
+	this->write32(instruction);
 }
