@@ -130,7 +130,7 @@ std::vector<uint8_t> ArmV7Generator::intervenerBytes(int64_t original, int64_t h
 		// my thumbs are already eating me
 		aA.write32(handler | 1);
 
-		return std::move(a.m_buffer);
+		return std::move(aA.m_buffer);
 	}
 }
 Result<BaseGenerator::RelocateReturn> ArmV7Generator::relocatedBytes(int64_t original, int64_t relocated, std::span<uint8_t const> originalBuffer, size_t targetSize) {
@@ -140,7 +140,7 @@ Result<BaseGenerator::RelocateReturn> ArmV7Generator::relocatedBytes(int64_t ori
 	std::array<uint8_t, 0x100> relocatedBuffer;
 
 	// did i ever told you that i hate dobby?
-	GenRelocateCodeAndBranch(const_cast<uint8_t*>(originalBuffer.data()) + 1, relocatedBuffer.data(), originMem, relocatedMem, +[](void* dest, void const* src, size_t size) {
+	GenRelocateCodeAndBranch(const_cast<uint8_t*>(originalBuffer.data()) + (original & 1), relocatedBuffer.data(), originMem, relocatedMem, +[](void* dest, void const* src, size_t size) {
 		std::memcpy(dest, src, size);
 	});
 
